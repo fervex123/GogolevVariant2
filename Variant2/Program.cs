@@ -66,9 +66,9 @@ class Program
                
                 double finalConsumption = CalculateFinalPrise(consumption, transportType, season);
 
-                double totalFuel = CalculateTotalFuel(distance, finalConsumption);
+                double totalFuel = (distance * consumption) / sto;
 
-                double fuelCost = CalculateFuelCost(totalFuel, price);
+                double fuelCost = totalFuel * price;
 
                 double totalCost = CalculateTotalCost(fuelCost, season);
 
@@ -173,17 +173,6 @@ class Program
         }
         return consumption;
     }
-
-    static double CalculateTotalFuel(double distance, double consumption)
-    {
-        return (distance * consumption) / sto;
-    }
-
-    static double CalculateFuelCost(double totalFuel, double price)
-    {
-        return totalFuel *price;
-    }
-
     static double CalculateTotalCost(double fuelCost, string season)
     {
         if (season == "Зима")
@@ -237,23 +226,3 @@ class Program
         }
     }
 }
-       
-        //return answer == "да" || answer == "д" || answer == "yes" || answer == "y";
-//if (yn == 'д' || yn == 'н')
-            //{
-            //    if (yn == 'д')
-            //    {
-            //        menu = false;
-            //        vixod = false;
-            //        Console.WriteLine("нажмите что-то чтобы закрыть");
-            //    }
-            //    else
-            //    {
-            //        vixod = true;
-            //        BackToMenuTxt();
-            //    }
-            //}
-            //else
-            //{
-            //    ConsoleWriteLineColor(false, "Введите д или н");
-            //}
