@@ -1,15 +1,18 @@
 ﻿using System;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 class Program
 {       const int sto = 100;
     static void Main()
     {
-        Console.WriteLine("=== Калькулятор стоимости поездки ===");
+        
         
         bool exitProgram = false;
 
         while (!exitProgram)
         {
+            Console.Clear();
+            Console.WriteLine("=== Калькулятор стоимости поездки ===");
             ShowMainMenu();
             string choice = Console.ReadLine();
 
@@ -56,20 +59,23 @@ class Program
                 Console.WriteLine("Введите цену топлива (руб/л): ");
                 double price = GetNumber();
 
-                string vehicleType = SelectVehicle();
+                string transportType = SelectTransport();
 
                 string season = SelectSeason();
 
-                // Расчет
-                double finalConsumption = CalculateFinalConsumption(consumption, vehicleType, season);
+               
+                double finalConsumption = CalculateFinalPrise(consumption, transportType, season);
+
                 double totalFuel = CalculateTotalFuel(distance, finalConsumption);
+
                 double fuelCost = CalculateFuelCost(totalFuel, price);
+
                 double totalCost = CalculateTotalCost(fuelCost, season);
 
-                // Вывод результатов
+               
                 ShowResults(totalFuel, fuelCost, season, totalCost);
 
-                // Повтор расчета
+                
                 repeatCalculation = exitСalculation();
             }
             catch (Exception ex)
@@ -95,7 +101,7 @@ class Program
         }
     }
 
-    static string SelectVehicle()
+    static string SelectTransport()
     {
         Console.WriteLine("\nВыберите транспорт:");
         Console.WriteLine("1. Легковой");
@@ -109,10 +115,15 @@ class Program
 
             switch (choice)
             {
-                case "1": return "Легковой";
-                case "2": return "Грузовик";
-                case "3": return "Мотоцикл";
-                default: Console.WriteLine("Неверный выбор! Введите 1, 2 или 3"); break;
+                case "1": 
+                    return "Легковой";
+                case "2": 
+                    return "Грузовик";
+                case "3": 
+                    return "Мотоцикл";
+                default: 
+                    Console.WriteLine("Неверный выбор! Введите 1, 2 или 3"); 
+                    break;
             }
         }
     }
@@ -130,29 +141,36 @@ class Program
 
             switch (choice)
             {
-                case "1": return "Лето";
-                case "2": return "Зима";
-                default: Console.WriteLine("Неверный выбор! Введите 1 или 2"); break;
+                case "1": 
+                    return "Лето";
+                case "2": 
+                    return "Зима";
+                default: 
+                    Console.WriteLine("Неверный выбор! Введите 1 или 2"); 
+                    break;
             }
         }
     }
 
-    static double CalculateFinalConsumption(double baseConsumption, string vehicle, string season)
+    static double CalculateFinalPrise(double baseConsumption, string transport, string season)
     {
         double consumption = baseConsumption;
 
-        // Корректировка по типу транспорта
-        if (vehicle == "Грузовик")
-            consumption *= 1.20;  // +20%
-        else if (vehicle == "Мотоцикл")
-            consumption *= 0.85;  // -15%
-                                  // Легковой - без изменений
+        if (transport == "Грузовик")
+        {
+            consumption *= 1.20;
+        }
 
-        // Корректировка по сезону
+        else if (transport == "Мотоцикл")
+        {
+            consumption *= 0.85;
+        }
+
+        
         if (season == "Зима")
-            consumption *= 1.10;  // +10%
-                                  // Лето - без изменений
-
+        { 
+            consumption *= 1.10;
+        }
         return consumption;
     }
 
@@ -163,36 +181,79 @@ class Program
 
     static double CalculateFuelCost(double totalFuel, double price)
     {
-        return totalFuel * price;
+        return totalFuel *price;
     }
 
     static double CalculateTotalCost(double fuelCost, string season)
     {
         if (season == "Зима")
-            return fuelCost * 1.10;  // +10% к стоимости зимой
+        {
+            return fuelCost * 1.10;
+        }
         else
+        {
             return fuelCost;
+        }
+            
     }
 
     static void ShowResults(double totalFuel, double fuelCost, string season, double totalCost)
     {
         Console.WriteLine("\n=== Результаты расчета ===");
-        Console.WriteLine($"Расход топлива: {totalFuel:F1} л");
-        Console.WriteLine($"Стоимость топлива: {fuelCost:F1} руб");
+        Console.WriteLine($"Расход топлива: {totalFuel:F2} л");
+        Console.WriteLine($"Стоимость топлива: {fuelCost:F2} руб");
 
         if (season == "Зима")
+        {
             Console.WriteLine("Сезонный коэффициент: +10%");
-        else
-            Console.WriteLine("Сезонный коэффициент: нет");
+        }
 
+        else
+        {
+            Console.WriteLine("Сезонный коэффициент: нет");
+        }
         Console.WriteLine($"Итоговая стоимость: {totalCost:F2} руб");
     }
 
     static bool exitСalculation()
     {
-        Console.Write("\nХотите сделать еще один расчет? (да/нет): ");
-        string answer = Console.ReadLine().ToLower();
+        
 
-        return answer == "да" || answer == "д" || answer == "yes" || answer == "y";
+        while (true)
+        {
+            Console.Write("\nХотите сделать еще один расчет? (y/n): ");
+        string answer = Console.ReadLine().ToLower();
+            switch (answer)
+            {
+                case "y":
+                    return true;
+                case "n":
+                     return false;
+                default:
+                    Console.WriteLine("Выберите (y/n)");
+                    break;
+            } 
+            
+        }
     }
 }
+       
+        //return answer == "да" || answer == "д" || answer == "yes" || answer == "y";
+//if (yn == 'д' || yn == 'н')
+            //{
+            //    if (yn == 'д')
+            //    {
+            //        menu = false;
+            //        vixod = false;
+            //        Console.WriteLine("нажмите что-то чтобы закрыть");
+            //    }
+            //    else
+            //    {
+            //        vixod = true;
+            //        BackToMenuTxt();
+            //    }
+            //}
+            //else
+            //{
+            //    ConsoleWriteLineColor(false, "Введите д или н");
+            //}
