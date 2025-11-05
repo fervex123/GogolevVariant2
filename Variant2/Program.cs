@@ -3,6 +3,15 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 class Program
 {       const int sto = 100;
+    const int maxTrips = 10;
+
+    
+    static double[] distances = new double[maxTrips];
+    static string[] transportTypes = new string[maxTrips];
+    static string[] seasons = new string[maxTrips];
+    static double[] totalCosts = new double[maxTrips];
+    static int tripCount = 0;
+    static int nextIndex = 0;
     static void Main()
     {
         
@@ -22,6 +31,12 @@ class Program
                     CalculateTrip();
                     break;
                 case "2":
+                    ShowTripHistory();
+                    break;
+                case "3":
+                    ShowExpenseAnalysis();
+                    break;
+                case "4":
                     exitProgram = true;
                     Console.WriteLine("Все!");
                     break;
@@ -35,7 +50,9 @@ class Program
     static void ShowMainMenu()
     {
         Console.WriteLine("\n1. Рассчитать поездку");
-        Console.WriteLine("2. Выйти");
+        Console.WriteLine("2. История поездок");
+        Console.WriteLine("3. Анализ расходов");
+        Console.WriteLine("4. Выйти");
         Console.Write("Выберите действие: ");
     }
 
@@ -71,8 +88,10 @@ class Program
                 double fuelCost = totalFuel * price;
 
                 double totalCost = CalculateTotalCost(fuelCost, season);
+                
+                
+                SaveTripToHistory(distance, transportType, season, totalCost);
 
-               
                 ShowResults(totalFuel, fuelCost, season, totalCost);
 
                 
@@ -204,6 +223,132 @@ class Program
         Console.WriteLine($"Итоговая стоимость: {totalCost:F2} руб");
     }
 
+    static void SaveTripToHistory(double distance, string transportType, string season, double totalCost)
+    {
+        try
+        {
+            distances[nextIndex] = distance;
+            transportTypes[nextIndex] = transportType;
+            seasons[nextIndex] = season;
+            totalCosts[nextIndex] = totalCost;
+
+            nextIndex = (nextIndex + 1) % maxTrips;
+            if (tripCount < maxTrips)
+            {
+                tripCount++;
+            }
+        }
+        catch (IndexOutOfRangeException)
+        {
+            Console.WriteLine("Ошибка: переполнение массива истории поездок");
+        }
+    }
+    static void ShowTripHistory()
+    {
+        Console.Clear();
+        Console.WriteLine("=== История поездок ===\n");
+
+        if (tripCount == 0)
+        {
+            Console.WriteLine("История поездок пуста.");
+            WaitForUser();
+            return;
+        }
+
+        for (int i = 0; i < tripCount; i++)
+        {
+            int index = (nextIndex - 1 - i + maxTrips) % maxTrips;
+            Console.WriteLine($"{i + 1}. {distances[index]} км, {transportTypes[index]}, {seasons[index]}, {totalCosts[index]:F2} руб");
+        }
+
+        WaitForUser();
+    }
+    static void ShowExpenseAnalysis()
+    {
+        Console.Clear();
+        Console.WriteLine("=== Анализ расходов ===\n");
+
+        if (tripCount == 0)
+        {
+            Console.WriteLine("Нет данных для анализа.");
+            WaitForUser();
+            return;
+        }
+
+        double maxCost = double.MinValue;
+        double minCost = double.MaxValue;
+        int maxIndex = -1, minIndex = -1;
+
+        double totalCost = 0;
+        double totalDistance = 0;
+
+        for (int i = 0; i < tripCount; i++)
+        {
+            int index = (nextIndex - 1 - i + maxTrips) % maxTrips;
+
+            totalCost += totalCosts[index];
+            totalDistance += distances[index];
+
+            if (totalCosts[index] > maxCost)
+            {
+                maxCost = totalCosts[index];
+                maxIndex = index;
+            }
+
+            if (totalCosts[index] < minCost)
+            {
+                minCost = totalCosts[index];
+                minIndex = index;
+            }
+        }
+
+        double averageCostPerKm;
+        if (totalDistance > 0)
+        {
+            averageCostPerKm = totalCost / totalDistance;
+        }
+        else
+        {
+            averageCostPerKm = 0;
+        }
+
+        Console.WriteLine($"Всего поездок: {tripCount}");
+        Console.WriteLine($"Самая дорогая: {maxCost:F2} руб ({distances[maxIndex]} км на {transportTypes[maxIndex]} {seasons[maxIndex]})");
+        Console.WriteLine($"Самая дешёвая: {minCost:F2} руб ({distances[minIndex]} км на {transportTypes[minIndex]} {seasons[minIndex]})");
+        Console.WriteLine($"Средняя стоимость 1 км: {averageCostPerKm:F2} руб");
+
+        Console.WriteLine("\n--- Поездки по типам транспорта ---");
+        string[] availableTypes = { "Легковой", "Грузовик", "Мотоцикл" };
+
+        foreach (string type in availableTypes)
+        {
+            int count = 0;
+            double typeTotalCost = 0;
+
+            for (int i = 0; i < tripCount; i++)
+            {
+                int index = (nextIndex - 1 - i + maxTrips) % maxTrips;
+                if (transportTypes[index] == type)
+                {
+                    count++;
+                    typeTotalCost += totalCosts[index];
+                }
+            }
+
+            if (count > 0)
+            {
+                Console.WriteLine($"{type}: {count} поездок, общая стоимость: {typeTotalCost:F2} руб");
+            }
+        }
+
+        WaitForUser();
+    }
+
+    static void WaitForUser()
+    {
+        Console.WriteLine("\nНажмите любую клавишу для продолжения...");
+        Console.ReadKey();
+    }
     static bool exitСalculation()
     {
         
