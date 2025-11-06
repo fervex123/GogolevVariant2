@@ -112,8 +112,21 @@ class Program
     {
         while (true)
         {
-            if (double.TryParse(Console.ReadLine(), out double number) && number > 0)
+            try
             {
+                if (!double.TryParse(Console.ReadLine(), out number))
+                {
+                    throw new ArgumentNullException();
+                }
+                if (number < 0)
+                {
+                    throw new ArgumentOutOfRangeException();
+                }
+                if (double.IsInfinity(number))
+                //if (number > Math.Pow(10, 10))
+                {
+                    throw new OverflowException();
+                }
                 return number;
             }
             Console.WriteLine("Ошибка! Введите положительное число.");
