@@ -3,11 +3,7 @@ using Variant2;
 
 class Program
 {
-
-
-
-   
-        static TripCalculator tripCalculator = new TripCalculator();
+         static TripCalculator tripCalculator = new TripCalculator();
 
         static void Main()
         {
@@ -75,7 +71,6 @@ class Program
                     string vehicleType = SelectTransport();
                     string season = SelectSeason();
 
-                    // Создаем объект поездки
                     TripData trip = new TripData
                     {
                         Distance = distance,
@@ -84,16 +79,12 @@ class Program
                         Season = season
                     };
 
-                    // Рассчитываем расход с учетом типа транспорта
                     double finalConsumption = tripCalculator.CalculateFinalPrice(consumption, vehicleType);
 
-                    // Рассчитываем общую стоимость
                     double totalCost = trip.CalculateCost(finalConsumption);
 
-                    // Добавляем поездку в историю
                     tripCalculator.AddTrip(trip);
 
-                    // Показываем результаты
                     ShowResults(trip, finalConsumption, totalCost);
 
                     repeatCalculation = ExitCalculation();
