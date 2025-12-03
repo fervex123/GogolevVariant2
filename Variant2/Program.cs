@@ -1,424 +1,227 @@
 ﻿using System;
+using Variant2;
 
 class Program
-{       const int sto = 100;
-    const int maxTrips = 10;
+{
 
-    
-    static double[] distances = new double[maxTrips];
-    static string[] transportTypes = new string[maxTrips];
-    static string[] seasons = new string[maxTrips];
-    static double[] totalCosts = new double[maxTrips];
-    static int tripCount = 0;
-    static int nextIndex = 0;
-    static void Main()
-    {
-        
-        
-        bool exitProgram = false;
 
-        while (!exitProgram)
+
+   
+        static TripCalculator tripCalculator = new TripCalculator();
+
+        static void Main()
         {
-            Console.Clear();
-            Console.WriteLine("=== Калькулятор стоимости поездки ===");
-            ShowMainMenu();
-            
+            bool exitProgram = false;
 
-            switch (Console.ReadLine().Trim())
-            {
-                case "1":
-                    CalculateTrip();
-                    break;
-                case "2":
-                    ShowTripHistory();
-                    break;
-                case "3":
-                    ShowExpenseAnalysis();
-                    break;
-                case "4":
-                    SearchByTransportType();
-                    break;
-                case "5":
-                    exitProgram = true;
-                    Console.WriteLine("Все!");
-                    break;
-                default:
-                    Console.WriteLine("Неверный вовод!");
-                    break;
-            }
-        }
-    }
-
-    static void ShowMainMenu()
-    {
-        Console.WriteLine("\n1. Рассчитать поездку");
-        Console.WriteLine("2. История поездок");
-        Console.WriteLine("3. Анализ расходов");
-        Console.WriteLine("4. Поиск по типу транспорта");
-        Console.WriteLine("5. Выйти");
-        Console.Write("Выберите действие: ");
-    }
-
-    static void CalculateTrip()
-    {
-        bool repeatCalculation = true;
-
-        while (repeatCalculation)
-        {
-            try
+            while (!exitProgram)
             {
                 Console.Clear();
-                Console.WriteLine("=== Расчет поездки ===\n");
+                Console.WriteLine("=== Калькулятор стоимости поездки ===");
+                ShowMainMenu();
 
-
-                double distance = GetNumber("Введите расстояние (км): ");
-                double consumption = GetNumber("Введите расход топлива (л/100км): ");
-                double price = GetNumber("Введите цену топлива (руб/л): ");
-
-                string transportType = SelectTransport();
-
-                string season = SelectSeason();
-
-
-                double finalConsumption = CalculateFinalPrice(consumption, transportType);
-
-                double totalFuel = (distance * consumption) / sto;
-
-                double fuelCost = totalFuel * price;
-
-                double totalCost = CalculateTotalCost(fuelCost, season);
-
-
-
-
-                SaveTripToHistory(distance, transportType, season, totalCost);
-
-                ShowResults(totalFuel, fuelCost, season, totalCost);
-
-                
-                repeatCalculation = exitСalculation();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Ошибка: {ex.Message}");
-            }
-            finally
-            {
-                Console.WriteLine("Расчет завершен.");
-            }
-        }
-    }
-
-    static double GetNumber(string text)
-    {
-        Console.WriteLine(text);
-        double number;
-        while (true)
-        {
-            try
-            {
-                if (!double.TryParse(Console.ReadLine(), out number))
+                switch (Console.ReadLine().Trim())
                 {
-                    throw new ArgumentNullException();
+                    case "1":
+                        CalculateTrip();
+                        break;
+                    case "2":
+                        tripCalculator.ShowTripHistory();
+                        WaitForUser();
+                        break;
+                    case "3":
+                        tripCalculator.AnalyzeTrips();
+                        WaitForUser();
+                        break;
+                    case "4":
+                        SearchByTransportType();
+                        break;
+                    case "5":
+                        exitProgram = true;
+                        Console.WriteLine("До свидания!");
+                        break;
+                    default:
+                        Console.WriteLine("Неверный ввод!");
+                        WaitForUser();
+                        break;
                 }
-                if (number < 0)
+            }
+        }
+
+        static void ShowMainMenu()
+        {
+            Console.WriteLine("\n1. Рассчитать поездку");
+            Console.WriteLine("2. История поездок");
+            Console.WriteLine("3. Анализ расходов");
+            Console.WriteLine("4. Поиск по типу транспорта");
+            Console.WriteLine("5. Выйти");
+            Console.Write("Выберите действие: ");
+        }
+
+        static void CalculateTrip()
+        {
+            bool repeatCalculation = true;
+
+            while (repeatCalculation)
+            {
+                try
                 {
-                    throw new ArgumentOutOfRangeException();
+                    Console.Clear();
+                    Console.WriteLine("=== Расчет поездки ===\n");
+
+                    double distance = GetNumber("Введите расстояние (км): ");
+                    double consumption = GetNumber("Введите расход топлива (л/100км): ");
+                    double price = GetNumber("Введите цену топлива (руб/л): ");
+
+                    string vehicleType = SelectTransport();
+                    string season = SelectSeason();
+
+                    // Создаем объект поездки
+                    TripData trip = new TripData
+                    {
+                        Distance = distance,
+                        FuelPrice = price,
+                        VehicleType = vehicleType,
+                        Season = season
+                    };
+
+                    // Рассчитываем расход с учетом типа транспорта
+                    double finalConsumption = tripCalculator.CalculateFinalPrice(consumption, vehicleType);
+
+                    // Рассчитываем общую стоимость
+                    double totalCost = trip.CalculateCost(finalConsumption);
+
+                    // Добавляем поездку в историю
+                    tripCalculator.AddTrip(trip);
+
+                    // Показываем результаты
+                    ShowResults(trip, finalConsumption, totalCost);
+
+                    repeatCalculation = ExitCalculation();
                 }
-                if (double.IsInfinity(number))
-                
+                catch (Exception ex)
                 {
-                    throw new OverflowException();
+                    Console.WriteLine($"Ошибка: {ex.Message}");
+                    WaitForUser();
                 }
-                return number;
-
-
             }
-            catch (ArgumentNullException)
+        }
+
+        static double GetNumber(string text)
+        {
+            Console.Write(text);
+            double number;
+
+            while (true)
             {
-                Console.WriteLine("Ошибка! Не число");
+                try
+                {
+                    if (!double.TryParse(Console.ReadLine(), out number))
+                    {
+                        throw new ArgumentException("Ошибка! Введите число.");
+                    }
+
+                    if (number < 0)
+                    {
+                        throw new ArgumentOutOfRangeException("Ошибка! Число не может быть отрицательным.");
+                    }
+
+                    return number;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                    Console.Write("Повторите ввод: ");
+                }
             }
-            catch (ArgumentOutOfRangeException)
+        }
+
+        static string SelectTransport()
+        {
+            Console.WriteLine("\nВыберите транспорт:");
+            Console.WriteLine("1. Легковой");
+            Console.WriteLine("2. Грузовик");
+            Console.WriteLine("3. Мотоцикл");
+
+            while (true)
             {
-                Console.WriteLine("Ошибка! Отрицательное число");
+                Console.Write("Выбор: ");
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1": return "Легковой";
+                    case "2": return "Грузовик";
+                    case "3": return "Мотоцикл";
+                    default: Console.WriteLine("Неверный выбор! Введите 1, 2 или 3"); break;
+                }
             }
-            catch (OverflowException)
+        }
+
+        static string SelectSeason()
+        {
+            Console.WriteLine("\nВыберите сезон:");
+            Console.WriteLine("1. Лето");
+            Console.WriteLine("2. Зима");
+
+            while (true)
             {
-                Console.WriteLine("Ошибка! переполнение ");
+                Console.Write("Выбор: ");
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1": return "Лето";
+                    case "2": return "Зима";
+                    default: Console.WriteLine("Неверный выбор! Введите 1 или 2"); break;
+                }
             }
         }
-    }
 
-    static string SelectTransport()
-    {
-        Console.WriteLine("\nВыберите транспорт:");
-        Console.WriteLine("1. Легковой");
-        Console.WriteLine("2. Грузовик");
-        Console.WriteLine("3. Мотоцикл");
-
-        while (true)
+        static void ShowResults(TripData trip, double finalConsumption, double totalCost)
         {
-            Console.Write("Выбор: ");
-            string choice = Console.ReadLine();
+            Console.WriteLine("\n=== Результаты расчета ===");
+            Console.WriteLine($"Расход топлива (с учетом типа транспорта): {finalConsumption:F2} л/100км");
+            Console.WriteLine($"Стоимость топлива: {trip.FuelPrice} руб/л");
 
-            switch (choice)
+            if (trip.Season == "Зима")
             {
-                case "1": 
-                    return "Легковой";
-                case "2": 
-                    return "Грузовик";
-                case "3": 
-                    return "Мотоцикл";
-                default: 
-                    Console.WriteLine("Неверный выбор! Введите 1, 2 или 3"); 
-                    break;
+                Console.WriteLine("Сезонный коэффициент: +10%");
             }
-        }
-    }
-
-    static string SelectSeason()
-    {
-        Console.WriteLine("\nВыберите сезон:");
-        Console.WriteLine("1. Лето");
-        Console.WriteLine("2. Зима");
-
-        while (true)
-        {
-            Console.Write("Выбор: ");
-            string choice = Console.ReadLine();
-
-            switch (choice)
+            else
             {
-                case "1": 
-                    return "Лето";
-                case "2": 
-                    return "Зима";
-                default: 
-                    Console.WriteLine("Неверный выбор! Введите 1 или 2"); 
-                    break;
-            }
-        }
-    }
-
-    static double CalculateFinalPrice(double baseConsumption, string transport)
-    {
-        double consumption = baseConsumption;
-
-        if (transport == "Грузовик")
-        {
-            consumption *= 1.20;
-        }
-
-        else if (transport == "Мотоцикл")
-        {
-            consumption *= 0.85;
-        }
-
-        
-        //if (season == "Зима")
-        //{ 
-        //    consumption *= 1.10;
-        //}
-        return consumption;
-    }
-    static double CalculateTotalCost(double fuelCost, string season)
-    {
-        if (season == "Зима")
-        {
-            return fuelCost * 1.10;
-        }
-        else
-        {
-            return fuelCost;
-        }
-
-    }
-    static void ShowResults(double totalFuel, double fuelCost, string season, double totalCost)
-    {
-        totalFuel = Math.Round(totalFuel, 2);
-        fuelCost = Math.Round(fuelCost, 2);
-        totalCost = Math.Round(totalCost, 2);
-        Console.WriteLine("\n=== Результаты расчета ===");
-        Console.WriteLine($"Расход топлива: {totalFuel} л");
-        Console.WriteLine($"Стоимость топлива: {fuelCost} руб");
-
-        if (season == "Зима")
-        {
-            Console.WriteLine("Сезонный коэффициент: +10%");
-        }
-
-        else
-        {
-            Console.WriteLine("Сезонный коэффициент: нет");
-        }
-        Console.WriteLine($"Итоговая стоимость: {totalCost:F2} руб");
-    }
-
-    static void SaveTripToHistory(double distance, string transportType, string season, double totalCost)
-    {
-        try
-        {
-            distances[nextIndex] = distance;
-            transportTypes[nextIndex] = transportType;
-            seasons[nextIndex] = season;
-            totalCosts[nextIndex] = totalCost;
-
-            nextIndex = (nextIndex + 1) % maxTrips;
-            if (tripCount < maxTrips)
-            {
-                tripCount++;
-            }
-        }
-        catch (IndexOutOfRangeException)
-        {
-            Console.WriteLine("Ошибка: переполнение массива истории поездок");
-        }
-    }
-    static void ShowTripHistory()
-    {
-        try
-        {
-            Console.Clear();
-            Console.WriteLine("=== История поездок ===\n");
-
-            if (tripCount == 0)
-            {
-                Console.WriteLine("История поездок пуста.");
-                WaitForUser();
-                return;
+                Console.WriteLine("Сезонный коэффициент: нет");
             }
 
-            for (int i = 0; i < tripCount; i++)
-            {
-                int index = (nextIndex - 1 - i + maxTrips) % maxTrips;
-                Console.WriteLine($"{i + 1}. {distances[index]} км, {transportTypes[index]}, {seasons[index]}, {totalCosts[index]:F2} руб");
-            }
-        }
-        catch (DivideByZeroException) 
-        {
-            Console.WriteLine("Деление на 0");
+            Console.WriteLine($"Итоговая стоимость: {totalCost:F2} руб");
+            Console.WriteLine($"Дата расчета: {trip.CalculationDate:dd.MM.yyyy HH:mm}");
         }
 
-        WaitForUser();
-    }
-    static void ShowExpenseAnalysis()
-    {
-        Console.Clear();
-        Console.WriteLine("=== Анализ расходов ===\n");
-
-        if (tripCount == 0)
+        static void SearchByTransportType()
         {
-            Console.WriteLine("Нет данных для анализа.");
+            string vehicleType = SelectTransport();
+            tripCalculator.SearchByVehicleType(vehicleType);
             WaitForUser();
-            return;
         }
 
-        double maxCost = double.MinValue;
-        double minCost = double.MaxValue;
-        int maxIndex = -1, minIndex = -1;
-
-        double totalCost = 0;
-        double totalDistance = 0;
-
-        for (int i = 0; i < tripCount; i++)
+        static void WaitForUser()
         {
-            int index = (nextIndex - 1 - i + maxTrips) % maxTrips;
+            Console.WriteLine("\nНажмите любую клавишу для продолжения...");
+            Console.ReadKey();
+        }
 
-            totalCost += totalCosts[index];
-            totalDistance += distances[index];
-
-            if (totalCosts[index] > maxCost)
+        static bool ExitCalculation()
+        {
+            while (true)
             {
-                maxCost = totalCosts[index];
-                maxIndex = index;
-            }
+                Console.Write("\nХотите сделать еще один расчет? (y/n): ");
+                string answer = Console.ReadLine().ToLower().Trim();
 
-            if (totalCosts[index] < minCost)
-            {
-                minCost = totalCosts[index];
-                minIndex = index;
+                switch (answer)
+                {
+                    case "y": return true;
+                    case "n": return false;
+                    default: Console.WriteLine("Выберите (y/n)"); break;
+                }
             }
         }
-
-        double averageCostPerKm;
-        if (totalDistance > 0)
-        {
-            averageCostPerKm = totalCost / totalDistance;
-        }
-        else
-        {
-            averageCostPerKm = 0;
-        }
-        maxCost=Math.Round(maxCost, 2);
-        minCost=Math.Round(minCost, 2);
-        averageCostPerKm=Math.Max(averageCostPerKm, 2);
-        Console.WriteLine($"Всего поездок: {tripCount}");
-        Console.WriteLine($"Самая дорогая: {maxCost} руб ({distances[maxIndex]} км на {transportTypes[maxIndex]} {seasons[maxIndex]})");
-        Console.WriteLine($"Самая дешёвая: {minCost} руб ({distances[minIndex]} км на {transportTypes[minIndex]} {seasons[minIndex]})");
-        Console.WriteLine($"Средняя стоимость 1 км: {averageCostPerKm} руб");
-
-       
-        WaitForUser();
     }
-
-    static void SearchByTransportType()
-    {
-        Console.Clear();
-        Console.WriteLine("=== Поиск по типу транспорта ===\n");
-
-        if (tripCount == 0)
-        {
-            Console.WriteLine("История поездок пуста.");
-            WaitForUser();
-            return;
-        }
-
-        string searchType = SelectTransport();
-        bool found = false;
-
-        Console.WriteLine($"\nПоездки на {searchType}:\n");
-
-        for (int i = 0; i < tripCount; i++)
-        {
-            int index = (nextIndex - 1 - i + maxTrips) % maxTrips;
-            if (transportTypes[index] == searchType)
-            {
-                Console.WriteLine($"{distances[index]} км, {seasons[index]}, {totalCosts[index]} руб");
-                found = true;
-            }
-        }
-
-        if (!found)
-        {
-            Console.WriteLine("Поездок на выбранном транспорте не найдено.");
-        }
-
-        WaitForUser();
-    }
-    static void WaitForUser()
-    {
-        Console.WriteLine("\nНажмите любую клавишу для продолжения...");
-        Console.ReadKey();
-    }
-    static bool exitСalculation()
-    {
-        
-
-        while (true)
-        {
-            Console.Write("\nХотите сделать еще один расчет? (y/n): ");
-        string answer = Console.ReadLine().ToLower().Trim();
-            switch (answer)
-            {
-                case "y":
-                    return true;
-                case "n":
-                     return false;
-                default:
-                    Console.WriteLine("Выберите (y/n)");
-                    break;
-            } 
-            
-        }
-    }
-}
